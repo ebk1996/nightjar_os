@@ -13,8 +13,8 @@ This document describes what the current build script actually configures.
 
 - cryptsetup and cryptsetup-initramfs
 - LVM2
-- UFW configured as enabled
-- AppArmor and AppArmor utilities
+- UFW enabled with deny-incoming, allow-outgoing and deny-routed defaults
+- AppArmor and AppArmor utilities, with the AppArmor service enabled
 - Firejail
 - Sysctl settings:
   - Restrict kernel pointer exposure
