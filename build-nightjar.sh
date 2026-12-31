@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Nightjar OS live/installer ISO.
-# Run on Debian 13 (trixie):  sudo ./build-nightjar.sh
+# Run on Debian or Ubuntu hosts:  sudo ./build-nightjar.sh
 set -euo pipefail
 
 [[ $EUID -eq 0 ]] || { echo "Run with sudo."; exit 1; }
@@ -11,19 +11,34 @@ apt-get install -y live-build
 mkdir -p nightjar-build
 cd nightjar-build
 lb clean
+rm -rf config
 
 lb config \
+  --mode debian \
   --distribution trixie \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
-  --image-name nightjar \
+  --security false \
+  --apt-indices false \
+  --linux-packages none \
+  --initsystem systemd \
+  --iso-application "Nightjar OS" \
+  --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
+
+# Debian 13 renamed the security suite to trixie-security. Disable the
+# obsolete live-build trixie/updates default and add the correct signed source.
+mkdir -p config/archives
+cat > config/archives/security.list.chroot <<'EOF'
+deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
+EOF
 
 # Packages
 mkdir -p config/package-lists
 cat > config/package-lists/nightjar.list.chroot <<'EOF'
 task-xfce-desktop
+linux-image-amd64
 firmware-linux
 firmware-iwlwifi
 cryptsetup

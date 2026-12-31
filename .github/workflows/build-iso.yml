@@ -32,9 +32,21 @@ jobs:
       - name: Install Debian Live dependencies
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring python3-tk
       - name: Build ISO
+        shell: bash
         run: |
+          set -euo pipefail
+          bash -n ./build-nightjar.sh
+          grep -q -- '--mode debian' ./build-nightjar.sh
+          grep -q -- '--apt-indices false' ./build-nightjar.sh
+          grep -q -- '--linux-packages none' ./build-nightjar.sh
+          grep -q -- '--initsystem systemd' ./build-nightjar.sh
+          grep -q 'linux-image-amd64' ./build-nightjar.sh
+          if grep -q -- '--image-name' ./build-nightjar.sh; then
+            echo "::error::The installed live-build version does not support --image-name."
+            exit 1
+          fi
           chmod +x ./build-nightjar.sh
           sudo ./build-nightjar.sh
       - name: Package and validate iBox
@@ -49,6 +61,7 @@ jobs:
           python3 -c "import ast, pathlib; ast.parse(pathlib.Path('dist/ibox/ibox.py').read_text())"
           (cd dist && python3 -m zipfile -c iBox-linux-x86_64.zip ibox)
           python3 -m zipfile -t dist/iBox-linux-x86_64.zip
+          python3 -m unittest discover -s tools/ibox -p 'test_*.py' -v
       - name: Stage ISO, checksums and build metadata
         shell: bash
         run: |
@@ -81,7 +94,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$NIGHTJAR_DOWNLOADS_TOKEN" ]]; then
-            echo "::error::Add NIGHTJAR_DOWNLOADS_TOKEN to the private nightjar_os repository Actions secrets before publishing a public release."
+            echo "::error::Add NIGHTJAR_DOWNLOADS_TOKEN to the Nightjar source repository Actions secrets before publishing a public release."
             exit 1
           fi
           echo "Public release publisher credential is configured."
@@ -95,7 +108,7 @@ jobs:
           body: |
             Nightjar OS ${{ github.ref_name }} and the matching iBox helper.
             Verify downloaded files using SHA256SUMS.
-            Source code remains maintained in the private nightjar_os repository.
+            Source code is maintained in the public nightjar_os repository.
           files: |
             dist/nightjar-amd64.iso
             dist/iBox-linux-x86_64.zip
