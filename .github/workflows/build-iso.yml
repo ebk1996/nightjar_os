@@ -34,7 +34,14 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring
       - name: Build ISO
+        shell: bash
         run: |
+          set -euo pipefail
+          bash -n ./build-nightjar.sh
+          if grep -q -- '--image-name' ./build-nightjar.sh; then
+            echo "::error::The installed live-build version does not support --image-name."
+            exit 1
+          fi
           chmod +x ./build-nightjar.sh
           sudo ./build-nightjar.sh
       - name: Package and validate iBox
