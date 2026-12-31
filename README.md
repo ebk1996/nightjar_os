@@ -11,7 +11,7 @@ Nightjar OS is a Debian 13 (Trixie)-based live/installer Linux image built with 
 - **Firmware support:** Includes the Linux firmware metapackage and Intel wireless firmware.
 - **Storage tools:** Includes LUKS-related cryptsetup tooling and LVM2.
 - **Host protections:** Ships a sysctl hardening profile for kernel information exposure, ptrace, unprivileged BPF, and network redirects.
-- **Firewall:** Configures UFW to be enabled in the built image.
+- **Firewall:** Enables UFW with deny-incoming, allow-outgoing and deny-routed defaults.
 - **Security tools:** Includes AppArmor, AppArmor utilities, and Firejail.
 - **Developer toolkit:** Includes Git, curl, Vim, Python 3/venv, Node.js, and npm.
 - **Network diagnostics:** Includes Nmap, Wireshark, and tcpdump.
