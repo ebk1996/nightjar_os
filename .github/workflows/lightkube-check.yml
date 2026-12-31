@@ -32,4 +32,5 @@ jobs:
       - name: Compile and validate CLI
         run: |
           python -m compileall -q tools/lightkube
+          python -m unittest discover -s tools/lightkube -p 'test_*.py' -v
           python tools/lightkube/cluster_inventory.py --help
