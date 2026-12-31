@@ -8,10 +8,10 @@ on:
     paths:
       - "build-nightjar.sh"
       - "config/**"
-      - ".github/workflows/build-iso.yml"
       - "README.md"
       - "docs/**"
-      - "tools/**"
+      - "tools/ibox/**"
+      - "tools/lightkube/**"
       - "third_party/**"
   workflow_dispatch:
 
