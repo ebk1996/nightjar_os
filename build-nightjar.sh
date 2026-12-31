@@ -63,7 +63,18 @@ libvirt-clients
 virtinst
 virt-manager
 podman
+live-boot
+live-config
+linux-image-amd64
 EOF
+
+# Debian live systems use live-boot, not Ubuntu's casper or linux-generic.
+# Strip Ubuntu-only defaults if they were introduced by the host live-build config.
+find config/package-lists -type f -name '*.list*' -print0 | while IFS= read -r -d '' list; do
+  sed -i -E '/^(casper|linux-generic)$/d' "$list"
+done
+echo "Nightjar package lists:"
+find config/package-lists -type f -maxdepth 1 -print -exec sed -n '1,120p' {} \;
 
 # Kernel and network hardening
 mkdir -p config/includes.chroot/etc/sysctl.d
