@@ -41,81 +41,7 @@ jobs:
           grep -q -- '--mode debian' ./build-nightjar.sh
           grep -q -- '--apt-indices false' ./build-nightjar.sh
           grep -q -- '--linux-packages none' ./build-nightjar.sh
-          grep -q '^linux-image-amd64          if grep -q -- '--image-name' ./build-nightjar.sh; then
-            echo "::error::The installed live-build version does not support --image-name."
-            exit 1
-          fi
-          chmod +x ./build-nightjar.sh
-          sudo ./build-nightjar.sh
-      - name: Package and validate iBox
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -f tools/ibox/ibox.py
-          mkdir -p dist/ibox
-          cp tools/ibox/ibox.py tools/ibox/README.md tools/ibox/install.sh dist/ibox/
-          chmod 0755 dist/ibox/ibox.py dist/ibox/install.sh
-          bash -n dist/ibox/install.sh
-          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('dist/ibox/ibox.py').read_text())"
-          (cd dist && python3 -m zipfile -c iBox-linux-x86_64.zip ibox)
-          python3 -m zipfile -t dist/iBox-linux-x86_64.zip
-          python3 -m unittest discover -s tools/ibox -p 'test_*.py' -v
-      - name: Stage ISO, checksums and build metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          ISO_PATH="$(find nightjar-build -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          test -n "$ISO_PATH"
-          cp "$ISO_PATH" dist/nightjar-amd64.iso
-          (cd dist && sha256sum nightjar-amd64.iso iBox-linux-x86_64.zip > SHA256SUMS)
-          (cd dist && sha256sum -c SHA256SUMS)
-          {
-            echo "Product: Nightjar OS"
-            echo "Version: ${GITHUB_REF_NAME}"
-            echo "Base: Debian 13 (trixie)"
-            echo "Desktop: XFCE"
-            echo "Architecture: amd64"
-            echo "Source commit: ${GITHUB_SHA}"
-            echo "Build run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          } > dist/BUILD-INFO.txt
-      - name: Upload CI artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nightjar-os-and-ibox
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 14
-      - name: Verify public release publisher credential
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          NIGHTJAR_DOWNLOADS_TOKEN: ${{ secrets.NIGHTJAR_DOWNLOADS_TOKEN }}
-        shell: bash
-        run: |
-          if [[ -z "$NIGHTJAR_DOWNLOADS_TOKEN" ]]; then
-            echo "::error::Add NIGHTJAR_DOWNLOADS_TOKEN to the private nightjar_os repository Actions secrets before publishing a public release."
-            exit 1
-          fi
-          echo "Public release publisher credential is configured."
-      - name: Publish public customer release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          repository: ebk1996/nightjar_os_downloads
-          tag_name: ${{ github.ref_name }}
-          name: Nightjar OS ${{ github.ref_name }}
-          body: |
-            Nightjar OS ${{ github.ref_name }} and the matching iBox helper.
-            Verify downloaded files using SHA256SUMS.
-            Source code is maintained in the public nightjar_os repository.
-          files: |
-            dist/nightjar-amd64.iso
-            dist/iBox-linux-x86_64.zip
-            dist/SHA256SUMS
-            dist/BUILD-INFO.txt
-          fail_on_unmatched_files: true
-          generate_release_notes: true
-          token: ${{ secrets.NIGHTJAR_DOWNLOADS_TOKEN }}
- <(sed -n '/^cat > config\/package-lists\/nightjar.list.chroot <<.EOF./,/^EOF$/p' ./build-nightjar.sh)
+          grep -q 'linux-image-amd64' ./build-nightjar.sh
           if grep -q -- '--image-name' ./build-nightjar.sh; then
             echo "::error::The installed live-build version does not support --image-name."
             exit 1
@@ -167,7 +93,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$NIGHTJAR_DOWNLOADS_TOKEN" ]]; then
-            echo "::error::Add NIGHTJAR_DOWNLOADS_TOKEN to the private nightjar_os repository Actions secrets before publishing a public release."
+            echo "::error::Add NIGHTJAR_DOWNLOADS_TOKEN to the Nightjar source repository Actions secrets before publishing a public release."
             exit 1
           fi
           echo "Public release publisher credential is configured."
