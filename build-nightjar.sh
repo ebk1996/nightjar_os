@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Nightjar OS live/installer ISO.
-# Run on Debian 13 (trixie):  sudo ./build-nightjar.sh
+# Run on Debian or Ubuntu hosts:  sudo ./build-nightjar.sh
 set -euo pipefail
 
 [[ $EUID -eq 0 ]] || { echo "Run with sudo."; exit 1; }
@@ -11,11 +11,15 @@ apt-get install -y live-build
 mkdir -p nightjar-build
 cd nightjar-build
 lb clean
+rm -rf config
 
 lb config \
+  --mode debian \
   --distribution trixie \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
+  --iso-application "Nightjar OS" \
+  --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
 
