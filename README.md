@@ -11,10 +11,12 @@ Nightjar OS is a Debian 13 (Trixie)-based live/installer Linux image built with 
 - **Firmware support:** Includes the Linux firmware metapackage and Intel wireless firmware.
 - **Storage tools:** Includes LUKS-related cryptsetup tooling and LVM2.
 - **Host protections:** Ships a sysctl hardening profile for kernel information exposure, ptrace, unprivileged BPF, and network redirects.
-- **Firewall:** Configures UFW to be enabled in the built image.
+- **Firewall:** Enables UFW with deny-incoming, allow-outgoing and deny-routed defaults.
 - **Security tools:** Includes AppArmor, AppArmor utilities, and Firejail.
 - **Developer toolkit:** Includes Git, curl, Vim, Python 3/venv, Node.js, and npm.
 - **Network diagnostics:** Includes Nmap, Wireshark, and tcpdump.
+- **Local virtualization:** Includes QEMU/KVM, libvirt, virt-install and virt-manager; hardware acceleration depends on host CPU and /dev/kvm access.
+- **Containers:** Includes Podman for local container workflows.
 
 ## Companion developer and cluster tools
 
@@ -47,7 +49,7 @@ For a clean rebuild, the script runs `lb clean` before configuring the image.
 
 ## Build with GitHub Actions
 
-Open the **Actions** tab and run **Build Nightjar OS ISO** using **Run workflow**. A successful run uploads the generated ISO as the `nightjar-os-iso` artifact. Pushes to `main` also trigger the build.
+Open the **Actions** tab and run **Build Nightjar OS and publish downloads** using **Run workflow**. A successful run uploads the ISO, iBox package, checksums and build metadata as the `nightjar-os-and-ibox` artifact. Pushes to `main` also trigger the build.
 
 ## Important notes
 
