@@ -24,11 +24,37 @@ Pulse can become the local coding-engine layer for Nightjar: a modular editor/ru
 - No plugin is granted filesystem, terminal, network, or credential access by this import.
 - This is a source-vendoring milestone, not a claim of a finished editor product.
 
+## Inspect the updated source bundles
+
+The Nightjar source tree vendors the current Pulse archive set from `ebk1996/pulse` main:
+
+- `pulse-boot.zip`
+- `pulse-editor-engine.zip`
+- `pulse-editor-plugin-host.zip`
+- `pulse-editor-workspace-daemon.zip`
+- `pulse-dom.zip`
+- `pulse-frame.zip`
+- `pulse-docs.zip`
+- `pulse-editor-docs.zip`
+
+First verify ZIP integrity and list the contents without executing package scripts:
+
+```bash
+for archive in third_party/pulse/archives/*.zip; do
+  unzip -t "$archive" || exit 1
+  unzip -Z1 "$archive" | sort
+ done
+```
+
+Archive file listings were checked against the current Pulse `main` snapshot. Each functional module ZIP currently contains one TypeScript source file plus a README and setup/usage documents; the two documentation bundles contain README and guides only. The current ZIPs do not include `package.json` files or lockfiles, so they are source snapshots—not independently installable npm packages yet.
+
+Extract each bundle into a temporary review directory. Create and review explicit package manifests, dependency versions, scripts and a lockfile before running `npm install`, `npm ci`, or any build script. Keep the review separate from the Nightjar boot image until the package boundaries and sandbox model are understood.
+
 ## Next engineering stage
 
 1. Extract archives into a review workspace and preserve the upstream MIT license.
-2. Inspect package manifests, dependencies, scripts, and build outputs.
-3. Define a supported Node.js version and lockfile.
+2. Add the missing package manifests and workspace structure, then review dependencies and lifecycle scripts.
+3. Define a supported Node.js version, lockfile, and reproducible build process.
 4. Add build, unit, dependency, and security checks per package.
 5. Implement an explicit user-launched Nightjar Developer Studio.
 6. Sandbox plugin execution and require explicit permission for filesystem, terminal, and network access.
