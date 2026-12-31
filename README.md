@@ -16,6 +16,14 @@ Nightjar OS is a Debian 13 (Trixie)-based live/installer Linux image built with 
 - **Developer toolkit:** Includes Git, curl, Vim, Python 3/venv, Node.js, and npm.
 - **Network diagnostics:** Includes Nmap, Wireshark, and tcpdump.
 
+## Companion developer and cluster tools
+
+Nightjar's companion tools are optional. They are not all installed or launched by the base OS image.
+
+- **iBox** — local QEMU/KVM virtual-machine helper for safely testing Nightjar. See [tools/ibox/README.md](tools/ibox/README.md). It is not a cloud VM or Kubernetes service.
+- **Pulse** — modular TypeScript coding-engine source bundles (editor engine, plugin host, workspace daemon, DOM, frame and boot). The source is vendored under [third_party/pulse](third_party/pulse/README.md). See [docs/PULSE-INTEGRATION.md](docs/PULSE-INTEGRATION.md) for current status and the staged integration plan. Pulse is not runtime-enabled yet.
+- **LightKube** — optional Python Kubernetes API client with a read-only Node/Namespace inventory helper. See [tools/lightkube/README.md](tools/lightkube/README.md) and [docs/LIGHTKUBE.md](docs/LIGHTKUBE.md). It works against an existing Kubernetes/OKD cluster; it does not install one.
+
 ## Build locally
 
 Build on a Debian 13 (Trixie) machine or VM with internet access and sufficient free disk space. The build script requires root because Debian Live installs packages and creates the filesystem image.
@@ -45,6 +53,6 @@ Open the **Actions** tab and run **Build Nightjar OS ISO** using **Run workflow*
 ## Project layout
 
 - `build-nightjar.sh` — canonical build script.
-- `.github/workflows/build-iso.yml` — automated ISO build workflow.
+- `.github/workflows/build-iso.yml` — automated ISO, iBox package and public-release workflow.\n- `tools/ibox/` — iBox companion VM utility.\n- `tools/lightkube/` — optional read-only Kubernetes inventory utility.\n- `third_party/pulse/archives/` — vendored Pulse source bundles for review.
 - `docs/BUILD.md` — build and validation notes.
 - `docs/FEATURES.md` — current feature inventory and scope.
