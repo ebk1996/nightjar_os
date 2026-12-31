@@ -6,6 +6,7 @@ on:
       - "third_party/pulse/**"
       - "third_party/fox/**"
       - "docs/PULSE-INTEGRATION.md"
+      - "docs/PULSE-FORGE-LLM.md"
       - "docs/FOX-RUNTIME.md"
       - ".github/workflows/validate-vendored-runtimes.yml"
   push:
@@ -45,6 +46,7 @@ jobs:
               "pulse-frame.zip",
               "pulse-docs.zip",
               "pulse-editor-docs.zip",
+              "pulse-forge-llm.zip",
           }
           actual = {p.name for p in pulse_dir.glob("*.zip")}
           missing = expected - actual
@@ -64,6 +66,31 @@ jobs:
                   if bad:
                       raise SystemExit(f"CRC failure in {archive}: {bad}")
                   print(f"PASS {archive}: {len(names)} entries")
+
+          forge = pulse_dir / "pulse-forge-llm.zip"
+          with ZipFile(forge) as zf:
+              names = set(zf.namelist())
+              required = {
+                  "pulse-forge-llm/pyproject.toml",
+                  "pulse-forge-llm/docs/SETUP.md",
+                  "pulse-forge-llm/docs/USAGE.md",
+                  "pulse-forge-llm/configs/lora_sft.yaml",
+                  "pulse-forge-llm/Modelfile.template",
+                  "pulse-forge-llm/src/pulse_forge/train.py",
+                  "pulse-forge-llm/src/pulse_forge/merge.py",
+                  "pulse-forge-llm/src/pulse_forge/eval.py",
+              }
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"Pulse Forge LLM archive is missing expected files: {sorted(missing)}")
+              for name in names:
+                  path = PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe Pulse Forge LLM archive path: {name}")
+              bad = zf.testzip()
+              if bad:
+                  raise SystemExit(f"Pulse Forge LLM archive CRC failure: {bad}")
+              print(f"PASS {forge}: {len(names)} entries")
 
           fox = Path("third_party/fox/fox-runtime.zip")
           if not fox.is_file():

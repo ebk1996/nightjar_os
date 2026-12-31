@@ -21,7 +21,8 @@ Nightjar OS is a Debian 13 (Trixie)-based live/installer Linux image built with 
 Nightjar's companion tools are optional. They are not all installed or launched by the base OS image.
 
 - **iBox** — local QEMU/KVM virtual-machine helper for safely testing Nightjar. See [tools/ibox/README.md](tools/ibox/README.md). It is not a cloud VM or Kubernetes service.
-- **Pulse** — modular TypeScript coding-engine source bundles (editor engine, plugin host, workspace daemon, DOM, frame and boot). The source is vendored under [third_party/pulse](third_party/pulse/README.md). See [docs/PULSE-INTEGRATION.md](docs/PULSE-INTEGRATION.md) for current status and the staged integration plan. Pulse is not runtime-enabled yet.
+- **Pulse** — modular TypeScript coding-engine source bundles (editor engine, plugin host, workspace daemon, DOM, frame and boot). The source is vendored under [third_party/pulse](third_party/pulse/README.md). See [docs/PULSE-INTEGRATION.md](docs/PULSE-INTEGRATION.md) for the editor integration plan.
+- **Pulse Forge LLM** — a separate Python source bundle for LoRA/SFT training workflows, adapter merging and evaluation. It is documented in [docs/PULSE-FORGE-LLM.md](docs/PULSE-FORGE-LLM.md) and vendored under `third_party/pulse/archives/pulse-forge-llm.zip`. It is source-only: no model weights are included and it is not installed or executed by Nightjar.
 - **LightKube** — optional Python Kubernetes API client with a read-only Node/Namespace inventory helper. See [tools/lightkube/README.md](tools/lightkube/README.md) and [docs/LIGHTKUBE.md](docs/LIGHTKUBE.md). It works against an existing Kubernetes/OKD cluster; it does not install one.
 
 ## FOX local AI runtime
