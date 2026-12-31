@@ -1,20 +1,21 @@
-name: Build Nightjar OS ISO
+name: Build Nightjar OS + iBox
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: nightjar-iso-${{ github.ref }}
-  cancel-in-progress: true
+  group: nightjar-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Build Debian 13 live ISO
+    name: Build Nightjar ISO and iBox package
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -25,31 +26,46 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            live-build \
-            debootstrap \
-            xorriso \
-            squashfs-tools \
-            dosfstools \
-            mtools \
-            debian-archive-keyring
+            live-build debootstrap xorriso squashfs-tools dosfstools mtools \
+            debian-archive-keyring zip
 
-      - name: Build ISO
+      - name: Build Nightjar ISO
         run: |
           chmod +x ./build-nightjar.sh
           sudo ./build-nightjar.sh
+          test -n "$(find nightjar-build -maxdepth 1 -type f -name '*.iso' -print -quit)"
 
-      - name: Generate checksum
+      - name: Package ISO and iBox
         run: |
-          cd nightjar-build
-          sudo sha256sum ./*.iso | tee SHA256SUMS
-          sudo chown "$(id -u):$(id -g)" SHA256SUMS
+          set -euo pipefail
+          mkdir -p dist/ibox
+          ISO="$(find nightjar-build -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          install -m 0644 "$ISO" dist/nightjar-amd64.iso
+          install -m 0644 tools/ibox/ibox.py tools/ibox/install.sh tools/ibox/README.md dist/ibox/
+          chmod 0755 dist/ibox/ibox.py dist/ibox/install.sh
+          (cd dist && zip -qr iBox-linux-x86_64.zip ibox)
+          (cd dist && sha256sum nightjar-amd64.iso iBox-linux-x86_64.zip > SHA256SUMS)
+          test -s dist/nightjar-amd64.iso
+          test -s dist/iBox-linux-x86_64.zip
+          test -s dist/SHA256SUMS
 
-      - name: Upload ISO artifact
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: nightjar-os-iso
+          name: nightjar-os-and-ibox
           path: |
-            nightjar-build/*.iso
-            nightjar-build/SHA256SUMS
+            dist/nightjar-amd64.iso
+            dist/iBox-linux-x86_64.zip
+            dist/SHA256SUMS
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish versioned GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/nightjar-amd64.iso
+            dist/iBox-linux-x86_64.zip
+            dist/SHA256SUMS
+          generate_release_notes: true
