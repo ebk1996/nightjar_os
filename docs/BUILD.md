@@ -15,14 +15,14 @@ Run:
 sudo ./build-nightjar.sh
 ```
 
-The script installs `live-build`, creates `nightjar-build/`, cleans any previous live-build state there, configures Debian Trixie, writes the package list, sysctl profile, and chroot hook, then invokes `lb build`.
+The script installs `live-build`, creates `nightjar-build/`, cleans any previous live-build state there, configures Debian Trixie, writes the package list, sysctl profile, and chroot hook, then invokes `lb build`. The image package list includes the XFCE desktop, developer and network-diagnostic tools, QEMU/KVM, libvirt, virt-manager and Podman. Hardware acceleration requires a compatible CPU and accessible `/dev/kvm`.
 
 ## Validation checklist
 
 Before distributing a build:
 
 1. Confirm the workflow completed successfully and download the ISO artifact.
-2. Verify the ISO file exists and record its SHA-256 checksum.
+2. Verify the ISO and iBox ZIP exist and validate both entries in `SHA256SUMS` with `sha256sum --check SHA256SUMS`.
 3. Boot the ISO in a disposable virtual machine using both BIOS and UEFI where available.
 4. Confirm the XFCE session starts and networking works in the test VM.
 5. Check that expected packages are installed.
