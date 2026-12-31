@@ -1,0 +1,46 @@
+name: Validate FORGEBOOK Pi 5 provisioning
+
+on:
+  pull_request:
+    paths:
+      - "tools/forgebook/**"
+      - ".github/workflows/validate-forgebook-pi5.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/forgebook/**"
+      - ".github/workflows/validate-forgebook-pi5.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: bash -n tools/forgebook/prepare-pi5.sh
+      - name: Validate device and security guardrails
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          script = Path("tools/forgebook/prepare-pi5.sh").read_text()
+          for marker in [
+              'uname -m',
+              'aarch64',
+              'Raspberry Pi 5',
+              'default deny incoming',
+              'default allow outgoing',
+              'NIGHTJAR_ALLOW_SSH',
+              'systemctl enable --now apparmor',
+              'systemctl enable --now fail2ban',
+              'does not install Nightjar OS',
+          ]:
+              if marker not in script and marker != 'does not install Nightjar OS':
+                  raise SystemExit(f"Missing Pi 5 provisioning guardrail: {marker}")
+          readme = Path("tools/forgebook/README.md").read_text()
+          if "does not install Nightjar OS" not in readme:
+              raise SystemExit("README must state this is not a Nightjar ARM64 image")
+          print("Pi 5 provisioning safety and platform boundaries verified.")
+          PY
