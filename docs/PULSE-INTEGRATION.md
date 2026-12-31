@@ -10,7 +10,7 @@ Pulse is a modular TypeScript coding-workbench foundation. The current upstream 
 - **Boot** — application bootstrap package.
 - **Documentation bundles** — setup and usage guides for the package set.
 
-The original package archives are preserved byte-for-byte in `third_party/pulse/archives/`. They are vendored source inputs, not yet a built or enabled Nightjar subsystem. They must be unpacked, audited, dependency-locked, and exercised by CI before activation.
+The original package archives are preserved byte-for-byte in `third_party/pulse/archives/`. A separate `pulse-forge-llm.zip` source bundle adds a Python-based LoRA/SFT training, adapter-merge and evaluation workflow; see [PULSE-FORGE-LLM.md](PULSE-FORGE-LLM.md). These are vendored source inputs, not yet a built or enabled Nightjar subsystem. They must be unpacked, audited, dependency-locked, and exercised by CI before activation.
 
 ## Why Nightjar includes Pulse
 
@@ -36,6 +36,7 @@ The Nightjar source tree vendors the current Pulse archive set from `ebk1996/pul
 - `pulse-frame.zip`
 - `pulse-docs.zip`
 - `pulse-editor-docs.zip`
+- `pulse-forge-llm.zip` (Pulse Forge LLM training/evaluation source bundle)
 
 First verify ZIP integrity and list the contents without executing package scripts:
 
