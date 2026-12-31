@@ -18,10 +18,18 @@ lb config \
   --distribution trixie \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
+  --security false \
   --iso-application "Nightjar OS" \
   --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
+
+# Debian 13 renamed the security suite to trixie-security. Disable the
+# obsolete live-build trixie/updates default and add the correct signed source.
+mkdir -p config/archives
+cat > config/archives/security.list.chroot <<'EOF'
+deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
+EOF
 
 # Packages
 mkdir -p config/package-lists
