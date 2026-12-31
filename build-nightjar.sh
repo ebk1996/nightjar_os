@@ -15,6 +15,12 @@ lb clean
 lb config \
   --distribution trixie \
   --archive-areas "main contrib non-free-firmware" \
+  --mirror-bootstrap "https://deb.debian.org/debian/" \
+  --mirror-chroot "https://deb.debian.org/debian/" \
+  --mirror-binary "https://deb.debian.org/debian/" \
+  --mirror-chroot-security "https://security.debian.org/debian-security/" \
+  --mirror-binary-security "https://security.debian.org/debian-security/" \
+  --mirror-debian-installer "https://deb.debian.org/debian/" \
   --debian-installer live \
   --iso-application "Nightjar OS" \
   --iso-publisher "NOVA" \
