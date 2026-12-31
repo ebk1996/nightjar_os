@@ -32,7 +32,7 @@ jobs:
       - name: Install Debian Live dependencies
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring python3-tk
       - name: Build ISO
         shell: bash
         run: |
@@ -57,6 +57,7 @@ jobs:
           python3 -c "import ast, pathlib; ast.parse(pathlib.Path('dist/ibox/ibox.py').read_text())"
           (cd dist && python3 -m zipfile -c iBox-linux-x86_64.zip ibox)
           python3 -m zipfile -t dist/iBox-linux-x86_64.zip
+          python3 -m unittest discover -s tools/ibox -p 'test_*.py' -v
       - name: Stage ISO, checksums and build metadata
         shell: bash
         run: |
