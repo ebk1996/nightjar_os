@@ -75,8 +75,14 @@ mkdir -p config/hooks/normal
 cat > config/hooks/normal/0500-nightjar.hook.chroot <<'EOF'
 #!/bin/sh
 set -e
+# Start with a deny-incoming firewall policy; users can add only the inbound
+# services they intentionally expose after installation.
+ufw --force default deny incoming
+ufw --force default allow outgoing
+ufw --force default deny routed
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 systemctl enable ufw
+systemctl enable apparmor
 echo "Nightjar OS (based on Debian 13)" > /etc/issue
 EOF
 chmod +x config/hooks/normal/0500-nightjar.hook.chroot
