@@ -48,3 +48,12 @@ Open the **Actions** tab and run **Build Nightjar OS ISO** using **Run workflow*
 - `.github/workflows/build-iso.yml` — automated ISO build workflow.
 - `docs/BUILD.md` — build and validation notes.
 - `docs/FEATURES.md` — current feature inventory and scope.
+
+
+## iBox companion
+
+The repository now bundles the iBox Linux VM manager source under `tools/ibox/`. Versioned GitHub Actions builds package both the Nightjar amd64 ISO and `iBox-linux-x86_64.zip`, alongside SHA256 checksums. A tag such as `v0.1.0` publishes those files as a GitHub Release. The repository is currently private, so its release assets are not public customer downloads until a public distribution destination is configured.
+
+## LightKube (optional Kubernetes tooling)
+
+LightKube is an optional Python Kubernetes API client, not part of the base operating system and not a cluster installer. See the NOVA Fleet LightKube guide at `https://fleet.novacode.win/lightkube/` and use a dedicated Python virtual environment when installing it.
