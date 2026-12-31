@@ -22,6 +22,8 @@ lb config \
   --mirror-binary-security "https://security.debian.org/debian-security/" \
   --mirror-debian-installer "https://deb.debian.org/debian/" \
   --debian-installer live \
+  --linux-packages linux-image \
+  --linux-flavours amd64 \
   --iso-application "Nightjar OS" \
   --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
