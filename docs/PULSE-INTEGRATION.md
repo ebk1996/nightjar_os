@@ -46,13 +46,15 @@ for archive in third_party/pulse/archives/*.zip; do
  done
 ```
 
-Extract each bundle into a temporary review directory. Inspect package manifests, lockfiles, lifecycle scripts, workspace references and documentation before running `npm install`, `npm ci`, or any build script. Keep the review separate from the Nightjar boot image until the package boundaries and sandbox model are understood.
+Archive file listings were checked against the current Pulse `main` snapshot. Each functional module ZIP currently contains one TypeScript source file plus a README and setup/usage documents; the two documentation bundles contain README and guides only. The current ZIPs do not include `package.json` files or lockfiles, so they are source snapshots—not independently installable npm packages yet.
+
+Extract each bundle into a temporary review directory. Create and review explicit package manifests, dependency versions, scripts and a lockfile before running `npm install`, `npm ci`, or any build script. Keep the review separate from the Nightjar boot image until the package boundaries and sandbox model are understood.
 
 ## Next engineering stage
 
 1. Extract archives into a review workspace and preserve the upstream MIT license.
-2. Inspect package manifests, dependencies, scripts, and build outputs.
-3. Define a supported Node.js version and lockfile.
+2. Add the missing package manifests and workspace structure, then review dependencies and lifecycle scripts.
+3. Define a supported Node.js version, lockfile, and reproducible build process.
 4. Add build, unit, dependency, and security checks per package.
 5. Implement an explicit user-launched Nightjar Developer Studio.
 6. Sandbox plugin execution and require explicit permission for filesystem, terminal, and network access.
