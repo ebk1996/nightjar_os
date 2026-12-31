@@ -40,7 +40,7 @@ jobs:
               if marker not in script and marker != 'does not install Nightjar OS':
                   raise SystemExit(f"Missing Pi 5 provisioning guardrail: {marker}")
           readme = Path("tools/forgebook/README.md").read_text()
-          if "does not install Nightjar OS" not in readme:
+          if "not a Nightjar ARM64 image" not in readme:
               raise SystemExit("README must state this is not a Nightjar ARM64 image")
           print("Pi 5 provisioning safety and platform boundaries verified.")
           PY
