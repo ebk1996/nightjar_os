@@ -21,6 +21,7 @@ lb config \
   --security false \
   --apt-indices false \
   --linux-packages none \
+  --initsystem systemd \
   --iso-application "Nightjar OS" \
   --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
