@@ -102,7 +102,7 @@ jobs:
           body: |
             Nightjar OS ${{ github.ref_name }} and the matching iBox helper.
             Verify downloaded files using SHA256SUMS.
-            Source code remains maintained in the private nightjar_os repository.
+            Source code is maintained in the public nightjar_os repository.
           files: |
             dist/nightjar-amd64.iso
             dist/iBox-linux-x86_64.zip
