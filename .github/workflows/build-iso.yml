@@ -15,37 +15,34 @@ concurrency:
 jobs:
   build:
     name: Build Debian 13 live ISO
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
-    container:
-      image: debian:trixie
     steps:
-      - name: Install build dependencies
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Debian Live build dependencies
         run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates \
-            git \
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
             live-build \
+            debootstrap \
             xorriso \
             squashfs-tools \
             dosfstools \
             mtools \
-            debootstrap \
             debian-archive-keyring
-
-      - name: Check out source
-        uses: actions/checkout@v4
 
       - name: Build ISO
         run: |
           chmod +x ./build-nightjar.sh
-          ./build-nightjar.sh
+          sudo ./build-nightjar.sh
 
       - name: Generate checksum
         run: |
           cd nightjar-build
-          sha256sum ./*.iso | tee SHA256SUMS
+          sudo sha256sum ./*.iso | tee SHA256SUMS
+          sudo chown "$(id -u):$(id -g)" SHA256SUMS
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
