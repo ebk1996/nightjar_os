@@ -46,7 +46,7 @@ jobs:
           cp tools/ibox/ibox.py tools/ibox/README.md tools/ibox/install.sh dist/ibox/
           chmod 0755 dist/ibox/ibox.py dist/ibox/install.sh
           bash -n dist/ibox/install.sh
-          python3 -m py_compile dist/ibox/ibox.py
+          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('dist/ibox/ibox.py').read_text())"
           (cd dist && python3 -m zipfile -c iBox-linux-x86_64.zip ibox)
           python3 -m zipfile -t dist/iBox-linux-x86_64.zip
       - name: Stage ISO, checksums and build metadata
