@@ -38,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n ./build-nightjar.sh
+          grep -q -- '--mode debian' ./build-nightjar.sh
           if grep -q -- '--image-name' ./build-nightjar.sh; then
             echo "::error::The installed live-build version does not support --image-name."
             exit 1
