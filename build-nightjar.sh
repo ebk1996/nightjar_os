@@ -20,6 +20,7 @@ lb config \
   --debian-installer live \
   --security false \
   --apt-indices false \
+  --linux-packages none \
   --iso-application "Nightjar OS" \
   --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
@@ -36,6 +37,7 @@ EOF
 mkdir -p config/package-lists
 cat > config/package-lists/nightjar.list.chroot <<'EOF'
 task-xfce-desktop
+linux-image-amd64
 firmware-linux
 firmware-iwlwifi
 cryptsetup
