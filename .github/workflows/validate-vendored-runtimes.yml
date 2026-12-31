@@ -1,0 +1,91 @@
+name: Validate vendored developer runtimes
+
+on:
+  pull_request:
+    paths:
+      - "third_party/pulse/**"
+      - "third_party/fox/**"
+      - "docs/PULSE-INTEGRATION.md"
+      - "docs/FOX-RUNTIME.md"
+      - ".github/workflows/validate-vendored-runtimes.yml"
+  push:
+    branches: [main]
+    paths:
+      - "third_party/pulse/**"
+      - "third_party/fox/**"
+      - "docs/PULSE-INTEGRATION.md"
+      - "docs/FOX-RUNTIME.md"
+      - ".github/workflows/validate-vendored-runtimes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-archives:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify archive integrity and safe paths
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+
+          pulse_dir = Path("third_party/pulse/archives")
+          expected = {
+              "pulse-boot.zip",
+              "pulse-editor-engine.zip",
+              "pulse-editor-plugin-host.zip",
+              "pulse-editor-workspace-daemon.zip",
+              "pulse-dom.zip",
+              "pulse-frame.zip",
+              "pulse-docs.zip",
+              "pulse-editor-docs.zip",
+          }
+          actual = {p.name for p in pulse_dir.glob("*.zip")}
+          missing = expected - actual
+          if missing:
+              raise SystemExit(f"Missing Pulse archives: {sorted(missing)}")
+
+          for archive in sorted(pulse_dir.glob("*.zip")):
+              with ZipFile(archive) as zf:
+                  names = zf.namelist()
+                  if not names:
+                      raise SystemExit(f"Empty archive: {archive}")
+                  for name in names:
+                      path = PurePosixPath(name)
+                      if path.is_absolute() or ".." in path.parts:
+                          raise SystemExit(f"Unsafe archive path in {archive}: {name}")
+                  bad = zf.testzip()
+                  if bad:
+                      raise SystemExit(f"CRC failure in {archive}: {bad}")
+                  print(f"PASS {archive}: {len(names)} entries")
+
+          fox = Path("third_party/fox/fox-runtime.zip")
+          if not fox.is_file():
+              raise SystemExit("Missing vendored FOX runtime archive")
+          with ZipFile(fox) as zf:
+              names = set(zf.namelist())
+              required = {
+                  "fox-runtime/pyproject.toml",
+                  "fox-runtime/src/fox/server.py",
+                  "fox-runtime/src/fox/router.py",
+                  "fox-runtime/docs/SETUP.md",
+                  "fox-runtime/docs/USAGE.md",
+              }
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"FOX archive is missing expected files: {sorted(missing)}")
+              for name in names:
+                  path = PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe FOX archive path: {name}")
+              bad = zf.testzip()
+              if bad:
+                  raise SystemExit(f"FOX archive CRC failure: {bad}")
+              print(f"PASS {fox}: {len(names)} entries")
+          PY
