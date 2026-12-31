@@ -16,12 +16,12 @@ This is a model-training and evaluation workflow, not a ready-to-run LLM server.
 
 ## Download the source
 
-The canonical source archive is maintained in the private repository:
+The canonical source archive is maintained in the public repository:
 
 - [Download pulse-forge-llm.zip from Pulse](https://github.com/ebk1996/pulse/raw/refs/heads/main/pulse-forge-llm.zip)
 - [Open the Pulse source repository](https://github.com/ebk1996/pulse)
 
-The source download requires GitHub access to the private repository. A public customer download will be enabled only after the archive passes CI, dependency and licensing review, and a public release artifact has been published and verified.
+The source repository and ZIP are public and can be downloaded without repository membership. This is a source-code download, not a signed installer or a packaged model release; review dependencies and licensing before execution.
 
 ## How it fits the NOVA stack
 
