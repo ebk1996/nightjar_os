@@ -9,6 +9,10 @@ on:
       - "build-nightjar.sh"
       - "config/**"
       - ".github/workflows/build-iso.yml"
+      - "README.md"
+      - "docs/**"
+      - "tools/**"
+      - "third_party/**"
   workflow_dispatch:
 
 permissions:
@@ -66,5 +70,4 @@ jobs:
           files: dist/*
           fail_on_unmatched_files: true
           generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.NIGHTJAR_DOWNLOADS_TOKEN }}
+          token: ${{ secrets.NIGHTJAR_DOWNLOADS_TOKEN }}
