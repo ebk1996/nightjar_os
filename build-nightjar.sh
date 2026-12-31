@@ -19,6 +19,7 @@ lb config \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
   --security false \
+  --apt-indices false \
   --iso-application "Nightjar OS" \
   --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
