@@ -26,10 +26,9 @@ This step must be completed by a repository owner because the connected GitHub e
 
 ### 2. Store it as a source-repository secret
 
-1. Open the private [Nightjar source repository](https://github.com/ebk1996/nightjar_os).
-2. Go to **Settings → Secrets and variables → Actions**.
-3. Under **Repository secrets**, choose **New repository secret**.
-4. Set the name exactly to `NIGHTJAR_DOWNLOADS_TOKEN`.
+1. Open the [Nightjar Actions secrets settings](https://github.com/ebk1996/nightjar_os/settings/secrets/actions) (sign in with repository-owner access).
+2. Under **Repository secrets**, choose **New repository secret**.
+3. Set the name exactly to `NIGHTJAR_DOWNLOADS_TOKEN`.
 5. Paste the token into the secret value field and save.
 
 The secret belongs in the private source repository, not in the public downloads repository.
