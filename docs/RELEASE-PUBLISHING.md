@@ -1,6 +1,6 @@
 # Publishing Nightjar releases to the public downloads repository
 
-Nightjar source stays private in `ebk1996/nightjar_os`. Customer-facing ISO and iBox files are published as GitHub Release assets in the separate public repository `ebk1996/nightjar_os_downloads`.
+Nightjar source is public in `ebk1996/nightjar_os`. Customer-facing ISO and iBox files are published as GitHub Release assets in the separate public distribution repository `ebk1996/nightjar_os_downloads`.
 
 The workflow is configured to use the explicit action input:
 
@@ -31,7 +31,7 @@ This step must be completed by a repository owner because the connected GitHub e
 3. Set the name exactly to `NIGHTJAR_DOWNLOADS_TOKEN`.
 5. Paste the token into the secret value field and save.
 
-The secret belongs in the private source repository, not in the public downloads repository.
+The secret belongs in the source repository's Actions secrets, not in the public downloads repository.
 
 ### 3. Verify the public destination
 
