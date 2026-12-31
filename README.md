@@ -14,6 +14,7 @@ Nightjar OS is a Debian 13 (Trixie)-based live/installer Linux image built with 
 - **Firewall:** Enables UFW with deny-incoming, allow-outgoing and deny-routed defaults.
 - **Security tools:** Includes AppArmor, AppArmor utilities, and Firejail.
 - **Developer toolkit:** Includes Git, curl, Vim, Python 3/venv, Node.js, and npm.
+- **Architecture status:** The current published build workflow targets AMD64. Raspberry Pi 5 / ARM64 is not supported by the current ISO; a separate device image and hardware validation are required.
 - **Network diagnostics:** Includes Nmap, Wireshark, and tcpdump.
 - **Local virtualization:** Includes QEMU/KVM, libvirt, virt-install and virt-manager; hardware acceleration depends on host CPU and /dev/kvm access.
 - **Containers:** Includes Podman for local container workflows.
