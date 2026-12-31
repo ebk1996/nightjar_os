@@ -59,6 +59,9 @@ Open the **Actions** tab and run **Build Nightjar OS ISO** using **Run workflow*
 ## Project layout
 
 - `build-nightjar.sh` — canonical build script.
-- `.github/workflows/build-iso.yml` — automated ISO, iBox package and public-release workflow.\n- `tools/ibox/` — iBox companion VM utility.\n- `tools/lightkube/` — optional read-only Kubernetes inventory utility.\n- `third_party/pulse/archives/` — vendored Pulse source bundles for review.
+- `.github/workflows/build-iso.yml` — automated ISO, iBox package and public-release workflow.
+- `tools/ibox/` — iBox companion VM utility.
+- `tools/lightkube/` — optional read-only Kubernetes inventory utility.
+- `third_party/pulse/archives/` — vendored Pulse source bundles for review.
 - `docs/BUILD.md` — build and validation notes.
 - `docs/FEATURES.md` — current feature inventory and scope.
