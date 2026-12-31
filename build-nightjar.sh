@@ -29,11 +29,6 @@ lb config \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
 
-# Inspect and neutralize Ubuntu-only live package defaults on the Ubuntu CI host.
-echo "Live-build package configuration references:"
-grep -R -n -i -E "casper|linux-generic|LB_LIVE_PACKAGES" config /etc/live 2>/dev/null || true
-export LB_LIVE_PACKAGES=""
-
 # Packages
 mkdir -p config/package-lists
 cat > config/package-lists/nightjar.list.chroot <<'EOF'
@@ -75,12 +70,9 @@ EOF
 
 # Debian live systems use live-boot, not Ubuntu's casper or linux-generic.
 # Strip Ubuntu-only defaults if they were introduced by the host live-build config.
-find config/package-lists -type f -name '*.list*' -print0 | while IFS= read -r -d '' list; do
+find config/package-lists -maxdepth 1 -type f -name '*.list*' -print0 | while IFS= read -r -d '' list; do
   sed -i -E '/^(casper|linux-generic)$/d' "$list"
 done
-echo "Nightjar package lists:"
-find config/package-lists -type f -maxdepth 1 -print -exec sed -n '1,120p' {} \;
-
 # Kernel and network hardening
 mkdir -p config/includes.chroot/etc/sysctl.d
 cat > config/includes.chroot/etc/sysctl.d/99-nightjar.conf <<'EOF'
