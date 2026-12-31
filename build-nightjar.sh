@@ -43,6 +43,17 @@ python3
 python3-venv
 nodejs
 npm
+openssh-client
+jq
+htop
+btop
+qemu-system-x86
+qemu-utils
+libvirt-daemon-system
+libvirt-clients
+virtinst
+virt-manager
+podman
 EOF
 
 # Kernel and network hardening
