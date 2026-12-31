@@ -1,6 +1,6 @@
 # NOVA FORGEBOOK — Raspberry Pi 5 device preparation
 
-This is a first-device provisioning overlay for an existing **Raspberry Pi OS 64-bit** installation. It is not a Nightjar OS ARM64 image, a bootable installer, or proof that the FORGEBOOK chassis is physically qualified.
+This is a first-device provisioning overlay for an existing **Raspberry Pi OS 64-bit** installation. It is not a Nightjar OS ARM64 image, a bootable installer, or proof that the FORGEBOOK chassis is physically qualified. The Pi provisioning checks run independently from the AMD64 Nightjar ISO build.
 
 ## Supported target
 - Raspberry Pi 5
