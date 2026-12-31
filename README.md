@@ -49,7 +49,7 @@ For a clean rebuild, the script runs `lb clean` before configuring the image.
 
 ## Build with GitHub Actions
 
-Open the **Actions** tab and run **Build Nightjar OS ISO** using **Run workflow**. A successful run uploads the ISO, iBox package, checksums and build metadata as the `nightjar-os-and-ibox` artifact. Pushes to `main` also trigger the build.
+Open the **Actions** tab and run **Build Nightjar OS and publish downloads** using **Run workflow**. A successful run uploads the ISO, iBox package, checksums and build metadata as the `nightjar-os-and-ibox` artifact. Pushes to `main` also trigger the build.
 
 ## Important notes
 
