@@ -24,6 +24,10 @@ Nightjar's companion tools are optional. They are not all installed or launched 
 - **Pulse** — modular TypeScript coding-engine source bundles (editor engine, plugin host, workspace daemon, DOM, frame and boot). The source is vendored under [third_party/pulse](third_party/pulse/README.md). See [docs/PULSE-INTEGRATION.md](docs/PULSE-INTEGRATION.md) for current status and the staged integration plan. Pulse is not runtime-enabled yet.
 - **LightKube** — optional Python Kubernetes API client with a read-only Node/Namespace inventory helper. See [tools/lightkube/README.md](tools/lightkube/README.md) and [docs/LIGHTKUBE.md](docs/LIGHTKUBE.md). It works against an existing Kubernetes/OKD cluster; it does not install one.
 
+## FOX local AI runtime
+
+Nightjar also vendors the FOX runtime source archive under [third_party/fox](third_party/fox/README.md). FOX is an optional local inference gateway and CLI that can route requests to llama.cpp/llama-server, vLLM, or Ollama and expose Ollama-style NDJSON plus OpenAI-compatible SSE APIs. It is not installed or started automatically. Read [docs/FOX-RUNTIME.md](docs/FOX-RUNTIME.md) before extracting or running it; authentication, loopback binding, backend isolation, and API exposure must be configured deliberately.
+
 ## Build locally
 
 Build on a Debian 13 (Trixie) machine or VM with internet access and sufficient free disk space. The build script requires root because Debian Live installs packages and creates the filesystem image.
