@@ -37,18 +37,36 @@ jobs:
         run: |
           chmod +x ./build-nightjar.sh
           sudo ./build-nightjar.sh
-      - name: Package iBox
+      - name: Package and validate iBox
+        shell: bash
         run: |
+          set -euo pipefail
           test -f tools/ibox/ibox.py
           mkdir -p dist/ibox
           cp tools/ibox/ibox.py tools/ibox/README.md tools/ibox/install.sh dist/ibox/
-          (cd dist && zip -qr iBox-linux-x86_64.zip ibox)
-      - name: Stage ISO and checksums
+          chmod 0755 dist/ibox/ibox.py dist/ibox/install.sh
+          bash -n dist/ibox/install.sh
+          python3 -m py_compile dist/ibox/ibox.py
+          (cd dist && python3 -m zipfile -c iBox-linux-x86_64.zip ibox)
+          python3 -m zipfile -t dist/iBox-linux-x86_64.zip
+      - name: Stage ISO, checksums and build metadata
+        shell: bash
         run: |
-          mkdir -p dist
-          find nightjar-build -maxdepth 1 -type f -name '*.iso' -exec cp {} dist/ \;
-          test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          (cd dist && sha256sum ./*.iso ./*.zip > SHA256SUMS)
+          set -euo pipefail
+          ISO_PATH="$(find nightjar-build -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO_PATH"
+          cp "$ISO_PATH" dist/nightjar-amd64.iso
+          (cd dist && sha256sum nightjar-amd64.iso iBox-linux-x86_64.zip > SHA256SUMS)
+          (cd dist && sha256sum -c SHA256SUMS)
+          {
+            echo "Product: Nightjar OS"
+            echo "Version: ${GITHUB_REF_NAME}"
+            echo "Base: Debian 13 (trixie)"
+            echo "Desktop: XFCE"
+            echo "Architecture: amd64"
+            echo "Source commit: ${GITHUB_SHA}"
+            echo "Build run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } > dist/BUILD-INFO.txt
       - name: Upload CI artifact
         uses: actions/upload-artifact@v4
         with:
@@ -56,6 +74,17 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 14
+      - name: Verify public release publisher credential
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NIGHTJAR_DOWNLOADS_TOKEN: ${{ secrets.NIGHTJAR_DOWNLOADS_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "$NIGHTJAR_DOWNLOADS_TOKEN" ]]; then
+            echo "::error::Add NIGHTJAR_DOWNLOADS_TOKEN to the private nightjar_os repository Actions secrets before publishing a public release."
+            exit 1
+          fi
+          echo "Public release publisher credential is configured."
       - name: Publish public customer release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -67,7 +96,11 @@ jobs:
             Nightjar OS ${{ github.ref_name }} and the matching iBox helper.
             Verify downloaded files using SHA256SUMS.
             Source code remains maintained in the private nightjar_os repository.
-          files: dist/*
+          files: |
+            dist/nightjar-amd64.iso
+            dist/iBox-linux-x86_64.zip
+            dist/SHA256SUMS
+            dist/BUILD-INFO.txt
           fail_on_unmatched_files: true
           generate_release_notes: true
           token: ${{ secrets.NIGHTJAR_DOWNLOADS_TOKEN }}
