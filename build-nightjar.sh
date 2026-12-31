@@ -29,6 +29,11 @@ lb config \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
 
+# Inspect and neutralize Ubuntu-only live package defaults on the Ubuntu CI host.
+echo "Live-build package configuration references:"
+grep -R -n -i -E "casper|linux-generic|LB_LIVE_PACKAGES" config /etc/live 2>/dev/null || true
+export LB_LIVE_PACKAGES=""
+
 # Packages
 mkdir -p config/package-lists
 cat > config/package-lists/nightjar.list.chroot <<'EOF'
