@@ -29,14 +29,15 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: Install Debian Live dependencies
+      - name: Build ISO in a Debian Trixie container
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring
-      - name: Build ISO
-        run: |
-          chmod +x ./build-nightjar.sh
-          sudo ./build-nightjar.sh
+          set -euo pipefail
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            debian:trixie \
+            bash -lc 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring ca-certificates && chmod +x ./build-nightjar.sh && ./build-nightjar.sh'
       - name: Package and validate iBox
         shell: bash
         run: |
