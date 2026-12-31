@@ -16,7 +16,8 @@ lb config \
   --distribution trixie \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
-  --image-name nightjar \
+  --iso-application "Nightjar OS" \
+  --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
 
