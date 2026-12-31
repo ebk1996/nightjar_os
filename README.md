@@ -28,6 +28,8 @@ Nightjar's companion tools are optional. They are not all installed or launched 
 
 Nightjar also vendors the FOX runtime source archive under [third_party/fox](third_party/fox/README.md). FOX is an optional local inference gateway and CLI that can route requests to llama.cpp/llama-server, vLLM, or Ollama and expose Ollama-style NDJSON plus OpenAI-compatible SSE APIs. It is not installed or started automatically. Read [docs/FOX-RUNTIME.md](docs/FOX-RUNTIME.md) before extracting or running it; authentication, loopback binding, backend isolation, and API exposure must be configured deliberately.
 
+See [docs/RELEASE-PUBLISHING.md](docs/RELEASE-PUBLISHING.md) for the one-time, least-privilege setup of the public release publisher secret.
+
 ## Build locally
 
 Build on a Debian 13 (Trixie) machine or VM with internet access and sufficient free disk space. The build script requires root because Debian Live installs packages and creates the filesystem image.
