@@ -12,7 +12,7 @@ The upstream archive `pulse-forge-llm.zip` contains:
 - Example training and evaluation JSONL data.
 - A Modelfile template and setup/usage documentation.
 
-This is a model-training and evaluation workflow, not a ready-to-run LLM server. The small source archive does not include model weights or a pretrained model. It does not replace FOX, Ollama, llama.cpp, or vLLM.
+This is a model-training and evaluation workflow, not a ready-to-run LLM server. The source archive does not include model weights or a pretrained model. It does not replace FOX, Ollama, llama.cpp, or vLLM.
 
 ## Download the source
 
@@ -21,7 +21,7 @@ The canonical source archive is maintained in the public repository:
 - [Download pulse-forge-llm.zip from Pulse](https://github.com/ebk1996/pulse/raw/refs/heads/main/pulse-forge-llm.zip)
 - [Open the Pulse source repository](https://github.com/ebk1996/pulse)
 
-The source repository and ZIP are public and can be downloaded without repository membership. This is a source-code download, not a signed installer or a packaged model release; review dependencies and licensing before execution.
+The source repository and ZIP are public and can be downloaded without repository membership. This is a source-code download, not a signed installer or packaged model release.
 
 ## How it fits the NOVA stack
 
@@ -31,24 +31,27 @@ The source repository and ZIP are public and can be downloaded without repositor
 - **NOVA Syntax AI Studio** is the developer-facing interface and local model workspace.
 - **Nightjar OS** is the local Linux workstation where these tools may eventually be run under the operator's control.
 
-These boundaries are intentional: training a model, serving a model, and editing code are different workloads and should not be coupled into one automatically-started service.
+Training, model serving, and code editing are separate workloads. Pulse Forge must not be treated as an inference server or automatically started as a system service.
 
-## Safe review workflow
+## Validation currently automated
 
-1. Download the archive and inspect its file list before extraction.
-2. Read the bundled `docs/SETUP.md` and `docs/USAGE.md`.
-3. Review `pyproject.toml`, dependency versions, build backends, scripts, and all Python source.
-4. Use a disposable virtual environment and a pinned dependency lockfile after the review.
-5. Use only training/evaluation data that you own or are authorized to process; inspect sample data and remove secrets or personal data.
-6. Run unit tests and a small evaluation in an isolated workspace before using real model files.
-7. Verify model and adapter compatibility before merging or exporting an adapter.
-8. Keep any model server and training endpoints bound to loopback unless a separate authenticated deployment is intentionally configured.
+The Nightjar workflow `.github/workflows/validate-vendored-runtimes.yml` now has a dedicated Pulse Forge static-review job. It:
 
-Do not run the training, merge, or evaluation scripts on a production workstation until their dependencies and code have been reviewed. Nightjar does not install this bundle, download models, launch training jobs, or start an inference server automatically.
+1. Extracts the vendored ZIP into the ephemeral GitHub Actions runner workspace.
+2. Parses `pyproject.toml` using Python's standard-library TOML parser.
+3. Reports declared project dependencies for review.
+4. Compiles the Python source tree to bytecode as a syntax check.
 
-## Current status
+The job does **not** install dependencies, invoke project entry points, run training/merge/evaluation, download weights, or start a server. A successful static check is not a dependency-security audit, unit-test result, model-compatibility result, or runtime certification.
 
-- Source archive copied byte-for-byte from `ebk1996/pulse` into `third_party/pulse/archives/pulse-forge-llm.zip`.
-- CI is configured to check ZIP integrity, safe archive paths, and required source files.
-- No training job, dependency installation, model download, adapter merge, or inference test is claimed as complete.
-- The bundle is not yet activated in Nightjar or NOVA Syntax.
+## Remaining activation gates
+
+1. Human-review every dependency, version constraint, build backend, entry point, and transitive install requirement.
+2. Add a reviewed, pinned lockfile and license/provenance inventory.
+3. Add isolated unit tests and security/dependency scanning after the dependency set is approved.
+4. Select and document a supported base model, tokenizer, adapter target modules, precision, and hardware profile.
+5. Run a small authorized-data training/evaluation smoke test in a disposable environment.
+6. Verify adapter merge and inference compatibility against a separately installed model runtime.
+7. Only then add an explicit, user-launched Nightjar integration. Keep model servers and training endpoints bound to loopback unless authenticated remote access is intentionally configured.
+
+Until those gates pass, Pulse Forge remains **vendored source with static CI validation only**. Nightjar does not install it, download model weights, launch training jobs, merge adapters, or start an inference server automatically. No runtime activation is claimed.
