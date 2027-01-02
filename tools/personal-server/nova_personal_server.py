@@ -23,9 +23,15 @@ DEFAULT_PORT = 8765
 
 def load_or_create_token() -> str:
     APP_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    APP_DIR.chmod(0o700)
     try:
         fd = os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
+        if TOKEN_FILE.is_symlink() or not TOKEN_FILE.is_file():
+            raise RuntimeError(f"Token path must be a regular, non-symlink file: {TOKEN_FILE}")
+        token_stat = TOKEN_FILE.stat()
+        if token_stat.st_uid != os.getuid():
+            raise RuntimeError(f"Token file must be owned by the current user: {TOKEN_FILE}")
         token = TOKEN_FILE.read_text(encoding="utf-8").strip()
         if len(token) < 32:
             raise RuntimeError(f"Invalid or weak token file: {TOKEN_FILE}")
