@@ -11,6 +11,8 @@ on:
       - "README.md"
       - "docs/**"
       - "tools/ibox/**"
+      - "tools/personal-server/**"
+      - "tests/test_personal_server.py"
       - "tools/lightkube/**"
       - "third_party/**"
   workflow_dispatch:
@@ -24,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Nightjar ISO and package iBox
+    name: Build Nightjar ISO and package iBox and Personal Server
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -38,17 +40,21 @@ jobs:
             -w /workspace \
             debian:trixie \
             bash -lc 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y live-build debootstrap xorriso squashfs-tools dosfstools mtools debian-archive-keyring ca-certificates && chmod +x ./build-nightjar.sh && ./build-nightjar.sh'
-      - name: Package and validate iBox
+      - name: Package and validate iBox and Personal Server
         shell: bash
         run: |
           set -euo pipefail
           test -f tools/ibox/ibox.py
-          mkdir -p dist/ibox
+          test -f tools/personal-server/nova_personal_server.py
+          mkdir -p dist/ibox dist/personal-server
           cp tools/ibox/ibox.py tools/ibox/README.md tools/ibox/install.sh dist/ibox/
-          chmod 0755 dist/ibox/ibox.py dist/ibox/install.sh
+          cp tools/personal-server/nova_personal_server.py tools/personal-server/nova-personal-server.service tools/personal-server/install.sh tools/personal-server/README.md dist/personal-server/
+          chmod 0755 dist/ibox/ibox.py dist/ibox/install.sh dist/personal-server/nova_personal_server.py dist/personal-server/install.sh
           bash -n dist/ibox/install.sh
-          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('dist/ibox/ibox.py').read_text())"
-          (cd dist && python3 -m zipfile -c iBox-linux-x86_64.zip ibox)
+          bash -n dist/personal-server/install.sh
+          python3 -m py_compile dist/ibox/ibox.py dist/personal-server/nova_personal_server.py
+          python3 -m unittest discover -s tests -p 'test_personal_server.py' -v
+          (cd dist && python3 -c "from pathlib import Path; from zipfile import ZipFile, ZIP_DEFLATED; z=ZipFile('iBox-linux-x86_64.zip','w',ZIP_DEFLATED); [(z.write(p,p.as_posix())) for root in ('ibox','personal-server') for p in Path(root).rglob('*') if p.is_file()]; z.close()")
           python3 -m zipfile -t dist/iBox-linux-x86_64.zip
       - name: Stage ISO, checksums and build metadata
         shell: bash
@@ -94,9 +100,9 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Nightjar OS ${{ github.ref_name }}
           body: |
-            Nightjar OS ${{ github.ref_name }} and the matching iBox helper.
+            Nightjar OS ${{ github.ref_name }}, iBox, and the optional NOVA Personal Server package.
             Verify downloaded files using SHA256SUMS.
-            Source code remains maintained in the private nightjar_os repository.
+            Source code and build instructions are maintained in the nightjar_os repository.
           files: |
             dist/nightjar-amd64.iso
             dist/iBox-linux-x86_64.zip
