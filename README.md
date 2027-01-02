@@ -24,6 +24,7 @@ Nightjar OS is a Debian 13 (Trixie)-based live/installer Linux image built with 
 Nightjar's companion tools are optional. They are not all installed or launched by the base OS image.
 
 - **iBox** — local QEMU/KVM virtual-machine helper for safely testing Nightjar. See [tools/ibox/README.md](tools/ibox/README.md). It is not a cloud VM or Kubernetes service.
+- **NOVA Personal Server** — optional, per-user local service with a loopback-only, authenticated host-status API and opt-in systemd startup. Its first milestone is read-only; terminal and VM-management APIs are separate future capabilities. See [tools/personal-server/README.md](tools/personal-server/README.md).
 - **Pulse** — modular TypeScript coding-engine source bundles (editor engine, plugin host, workspace daemon, DOM, frame and boot). The source is vendored under [third_party/pulse](third_party/pulse/README.md). See [docs/PULSE-INTEGRATION.md](docs/PULSE-INTEGRATION.md) for the editor integration plan.
 - **Pulse Forge LLM** — a separate Python source bundle for LoRA/SFT training workflows, adapter merging and evaluation. It is documented in [docs/PULSE-FORGE-LLM.md](docs/PULSE-FORGE-LLM.md) and vendored under `third_party/pulse/archives/pulse-forge-llm.zip`. It is source-only: no model weights are included and it is not installed or executed by Nightjar.
 - **LightKube** — optional Python Kubernetes API client with a read-only Node/Namespace inventory helper. See [tools/lightkube/README.md](tools/lightkube/README.md) and [docs/LIGHTKUBE.md](docs/LIGHTKUBE.md). It works against an existing Kubernetes/OKD cluster; it does not install one.
@@ -50,7 +51,7 @@ For a clean rebuild, the script runs `lb clean` before configuring the image.
 
 ## Build with GitHub Actions
 
-Open the **Actions** tab and run **Build Nightjar OS and publish downloads** using **Run workflow**. A successful run uploads the ISO, iBox package, checksums and build metadata as the `nightjar-os-and-ibox` artifact. Pushes to `main` also trigger the build.
+Open the **Actions** tab and run **Build Nightjar OS and publish downloads** using **Run workflow**. A successful run uploads the ISO, iBox and NOVA Personal Server package, checksums and build metadata as the `nightjar-os-and-ibox` artifact. Pushes to `main` also trigger the build.
 
 ## Important notes
 
@@ -65,6 +66,7 @@ Open the **Actions** tab and run **Build Nightjar OS and publish downloads** usi
 - `build-nightjar.sh` — canonical build script.
 - `.github/workflows/build-iso.yml` — automated ISO, iBox package and public-release workflow.
 - `tools/ibox/` — iBox companion VM utility.
+- `tools/personal-server/` — optional shared NOVA Personal Server core and user service.
 - `tools/lightkube/` — optional read-only Kubernetes inventory utility.
 - `third_party/pulse/archives/` — vendored Pulse source bundles for review.
 - `docs/BUILD.md` — build and validation notes.
