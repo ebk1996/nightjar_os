@@ -1,5 +1,7 @@
 import importlib.util
+import http.client
 import os
+import threading
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,6 +40,33 @@ class PersonalServerTests(unittest.TestCase):
                     os.environ.pop("HOME", None)
                 else:
                     os.environ["HOME"] = old_home
+
+    def test_http_routes_require_auth_for_status(self):
+        with server.LocalServer(("127.0.0.1", 0), server.Handler) as httpd:
+            httpd.token = "test-token-that-is-long-enough-for-tests"
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port, timeout=2)
+                conn.request("GET", "/health")
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                response.read()
+
+                conn.request("GET", "/v1/status")
+                response = conn.getresponse()
+                self.assertEqual(response.status, 401)
+                response.read()
+
+                conn.request("GET", "/v1/status", headers={"Authorization": "Bearer " + httpd.token})
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                response.read()
+                conn.close()
+            finally:
+                httpd.shutdown()
+                thread.join(timeout=2)
 
     def test_api_only_binds_loopback_by_design(self):
         import inspect
