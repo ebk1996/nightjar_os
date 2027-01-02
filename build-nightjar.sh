@@ -15,8 +15,17 @@ lb clean
 lb config \
   --distribution trixie \
   --archive-areas "main contrib non-free-firmware" \
+  --mirror-bootstrap "https://deb.debian.org/debian/" \
+  --mirror-chroot "https://deb.debian.org/debian/" \
+  --mirror-binary "https://deb.debian.org/debian/" \
+  --mirror-chroot-security "https://security.debian.org/debian-security/" \
+  --mirror-binary-security "https://security.debian.org/debian-security/" \
+  --mirror-debian-installer "https://deb.debian.org/debian/" \
   --debian-installer live \
-  --image-name nightjar \
+  --linux-packages linux-image \
+  --linux-flavours amd64 \
+  --iso-application "Nightjar OS" \
+  --iso-publisher "NOVA" \
   --iso-volume NIGHTJAR \
   --bootappend-live "boot=live components hostname=nightjar"
 
@@ -54,8 +63,16 @@ libvirt-clients
 virtinst
 virt-manager
 podman
+live-boot
+live-config
+linux-image-amd64
 EOF
 
+# Debian live systems use live-boot, not Ubuntu's casper or linux-generic.
+# Strip Ubuntu-only defaults if they were introduced by the host live-build config.
+find config/package-lists -maxdepth 1 -type f -name '*.list*' -print0 | while IFS= read -r -d '' list; do
+  sed -i -E '/^(casper|linux-generic)$/d' "$list"
+done
 # Kernel and network hardening
 mkdir -p config/includes.chroot/etc/sysctl.d
 cat > config/includes.chroot/etc/sysctl.d/99-nightjar.conf <<'EOF'

@@ -17,6 +17,10 @@ sudo ./build-nightjar.sh
 
 The script installs `live-build`, creates `nightjar-build/`, cleans any previous live-build state there, configures Debian Trixie, writes the package list, sysctl profile, and chroot hook, then invokes `lb build`. The image package list includes the XFCE desktop, developer and network-diagnostic tools, QEMU/KVM, libvirt, virt-manager and Podman. Hardware acceleration requires a compatible CPU and accessible `/dev/kvm`.
 
+## Architecture support boundary
+
+The current GitHub release workflow builds an **AMD64** Debian Live ISO. It is not a Raspberry Pi 5 / ARM64 image and must not be flashed to a Pi. FORGEBOOK support requires a separate Raspberry Pi 5 bootable image path (firmware, device tree, kernel, boot partition and installer/media layout) plus physical-device validation for graphics, Wi-Fi, audio, storage, cooling and power management.
+
 ## Validation checklist
 
 Before distributing a build:
